@@ -86,3 +86,9 @@ between (the fine pass probes from `qgl_fine_z`, 10 mm).
   `config/backups/backup-20261124_084346-deploy/`), then synced back. Both printers now run the
   same shared macros. X/Y travel on Edmonton is 302 (set on the printer 2026-10-17, missed by the
   restructure); Edmonton's bed setpoint cap is 115 (max_temp 120).
+- 2026-11-24: Las Vegas printer powered off until about 2027-01-07; only its Pi is on (Klipper
+  shows "mcu 'mcu': Unable to connect", no can0). Its config matched the repo both ways on
+  2026-11-24. Until it is back: `sync-from-printer.sh` and `deploy_config.py vegas` (no
+  `--restart`: Klipper can't reach ready) still work over the Pi, so shared changes can be
+  deployed there and load at the first `FIRMWARE_RESTART` with power on. Then run one print (or
+  `G32` + a heat soak) before anything else.
