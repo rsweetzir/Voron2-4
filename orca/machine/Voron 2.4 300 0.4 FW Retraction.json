@@ -161,7 +161,7 @@
     ],
     "max_resonance_avoidance_speed": "120",
     "min_layer_height": [
-        "0.1"
+        "0.04"
     ],
     "min_resonance_avoidance_speed": "70",
     "name": "Voron 2.4 300 0.4 FW Retraction",
