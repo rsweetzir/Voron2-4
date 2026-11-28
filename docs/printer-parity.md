@@ -92,3 +92,15 @@ between (the fine pass probes from `qgl_fine_z`, 10 mm).
   `--restart`: Klipper can't reach ready) still work over the Pi, so shared changes can be
   deployed there and load at the first `FIRMWARE_RESTART` with power on. Then run one print (or
   `G32` + a heat soak) before anything else.
+
+## Mesh cache (2026-11-28)
+
+`_ADAPTIVE_MESH` (shared/print_flow.cfg) reuses an adaptive mesh scanned **today** for the **same print
+area** (object polygons + adaptive_margin, whole mm) at the **same bed temperature**; the profile name is
+the key, e.g. `m_20261128_89x64_239x199_b100`. Otherwise it scans and saves under the key; meshes from
+other days are removed. PRINT_END runs SAVE_CONFIG 90 s after a print that added a mesh (only if
+nothing prints), so the cache survives restarts. Klipper macros have no clock: `tools/mesh_cache_date.sh`
+(cron on the Pi, @reboot + hourly) writes `mesh_cache_date` into save_variables and files the
+`printer-<date>.cfg` copies of SAVE_CONFIG into `config/backups/save_config/`. Settings `mesh_cache`,
+`mesh_cache_save` in each printer_settings.cfg: Edmonton 1/1, Las Vegas 0/0 until its cron is installed.
+`PRINT_START MESH=SCAN` always rescans (and refreshes the cached mesh).
