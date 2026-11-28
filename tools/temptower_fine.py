@@ -9,7 +9,7 @@ First layer 0.20 mm, then LH (default 0.04 mm = one full Z step). Hottest segmen
 The layer speed is lowered (not below MIN_F) so a layer takes at least MIN_LAYER_S seconds.
 
 usage: temptower_fine.py OUT.gcode [--temps 230,225,...] [--seg 3] [--lh 0.04] [--bed 60]
-       [--pa 0.04] [--retract 0.6] [--fan 255] [--speed 35] [--name "Panchroma Matte PLA"]
+       [--pa 0.04] [--retract 0.6] [--fan 255] [--speed 35] [--min-layer 6] [--soak 0] [--name "Panchroma Matte PLA"]
 """
 import argparse, math
 
@@ -27,6 +27,7 @@ ap.add_argument("--speed", type=float, default=35.0, help="wall speed, mm/s")
 ap.add_argument("--min-layer", type=float, default=6.0, help="minimum layer time, s")
 ap.add_argument("--min-speed", type=float, default=10.0)
 ap.add_argument("--name", default="Panchroma Matte PLA")
+ap.add_argument("--soak", type=int, default=None, help="PRINT_START SOAK= minutes (0 = no soak); default: the macro default")
 a = ap.parse_args()
 
 TEMPS = [int(t) for t in a.temps.split(",")]
@@ -90,7 +91,8 @@ g(f"; segments bottom to top, {a.seg} mm each: " + ", ".join(
     f"{t}C Z{a.first if i == 0 else i * a.seg:.2f}-{(i + 1) * a.seg:.2f}" for i, t in enumerate(TEMPS)))
 g(f"; wall speed {v_fine:.1f} mm/s (min layer time {a.min_layer} s), flow {v_fine * W * a.lh:.2f} mm3/s")
 g("EXCLUDE_OBJECT_DEFINE NAME=tower CENTER=150,150 POLYGON=[[136,144],[164,144],[164,156],[136,156]]")
-g(f"PRINT_START EXTRUDER={TEMPS[0]} BED={a.bed} FILAMENT=PLA")
+soak = "" if a.soak is None else f" SOAK={a.soak}"
+g(f"PRINT_START EXTRUDER={TEMPS[0]} BED={a.bed} FILAMENT=PLA{soak}")
 g(f"SET_PRESSURE_ADVANCE ADVANCE={a.pa}")
 g(f"SET_RETRACTION RETRACT_LENGTH={a.retract} RETRACT_SPEED=35 UNRETRACT_SPEED=30")
 g("SET_VELOCITY_LIMIT ACCEL=2000")
