@@ -33,6 +33,7 @@ ap.add_argument("--soak", type=int, default=0, help="PRINT_START SOAK= minutes")
 ap.add_argument("--name", default="Panchroma Matte PLA")
 ap.add_argument("--nozzle", type=float, default=0.4, help="nozzle diameter (0.2: 0.22 mm lines, slow speeds, low flow)")
 ap.add_argument("--raft-w", type=float, default=0.5, help="raft line width")
+ap.add_argument("--wipe", type=float, default=0, help="mm: slicer retraction (not firmware) with a wipe of this length (Orca cannot wipe with G10/G11)")
 ap.add_argument("--fan", type=int, default=100, help="part fan %% on the tower (raft: half of it)")
 ap.add_argument("--kamp-flow", type=float, default=0, help="KAMP purge mm3/s for this print (0 = leave; set back to 12 after)")
 a = ap.parse_args()
@@ -112,6 +113,15 @@ if a.nozzle < 0.4:                                     # small nozzle: narrow li
                 default_acceleration="1500", outer_wall_acceleration="1000", inner_wall_acceleration="1500",
                 top_surface_acceleration="1000", travel_acceleration="2000")
     fil.update(filament_max_volumetric_speed=["2.5"])
+if a.wipe:                                             # slicer retraction + wipe (blobs on the tower, 2026-12-02)
+    r = f"{a.retract:g}"; w = f"{a.wipe:g}"
+    mach.update(use_firmware_retraction="0", retraction_length=[r], retraction_speed=["35"], deretraction_speed=["30"],
+                wipe=["1"], wipe_distance=[w], retract_before_wipe=["70%"], retraction_minimum_travel=["1"],
+                retract_when_changing_layer=["1"])
+    fil.update(filament_retraction_length=[r], filament_retraction_speed=["35"], filament_deretraction_speed=["30"],
+               filament_wipe=["1"], filament_wipe_distance=[w], filament_retract_before_wipe=["70%"],
+               filament_retraction_minimum_travel=["1"], filament_retract_when_changing_layer=["1"])
+    proc.update(wipe_on_loops="1")
 for j in (proc, fil):
     j["inherits"] = ""
     j["compatible_printers"] = [MACHINE_PARENT, MACHINE]; j["compatible_printers_condition"] = ""
