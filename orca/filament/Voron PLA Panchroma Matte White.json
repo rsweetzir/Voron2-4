@@ -1,0 +1,75 @@
+{
+    "from": "User",
+    "inherits": "Generic PLA template @Voron Voron 2.4 300 0.4 nozzle",
+    "name": "Voron PLA Panchroma Matte White",
+    "filament_settings_id": [
+        "Voron PLA Panchroma Matte White"
+    ],
+    "version": "2.4.0.2",
+    "filament_vendor": [
+        "Panchroma"
+    ],
+    "nozzle_temperature": [
+        "215"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "215"
+    ],
+    "hot_plate_temp": [
+        "60"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "60"
+    ],
+    "textured_plate_temp": [
+        "60"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "60"
+    ],
+    "cool_plate_temp": [
+        "60"
+    ],
+    "cool_plate_temp_initial_layer": [
+        "60"
+    ],
+    "eng_plate_temp": [
+        "60"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "60"
+    ],
+    "filament_flow_ratio": [
+        "1"
+    ],
+    "filament_max_volumetric_speed": [
+        "2.5"
+    ],
+    "fan_min_speed": [
+        "100"
+    ],
+    "fan_max_speed": [
+        "100"
+    ],
+    "overhang_fan_speed": [
+        "100"
+    ],
+    "enable_overhang_bridge_fan": [
+        "1"
+    ],
+    "close_fan_the_first_x_layers": [
+        "1"
+    ],
+    "slow_down_layer_time": [
+        "6"
+    ],
+    "slow_down_min_speed": [
+        "8"
+    ],
+    "enable_pressure_advance": [
+        "0"
+    ],
+    "filament_start_gcode": [
+        "; Voron PLA Panchroma Matte White (Polymaker Panchroma Matte PLA, Cotton White) on the 0.2 mm nozzle:\n; 215C from the 0.2-nozzle temp tower (2026-12-02; 230C discoloured slow prints). PA 0.04 not yet calibrated for 0.2.\nSET_PRESSURE_ADVANCE ADVANCE=0.04"
+    ]
+}
