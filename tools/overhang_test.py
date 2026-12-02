@@ -25,6 +25,7 @@ ap.add_argument("--core", type=float, default=10.0)
 ap.add_argument("--fin", type=float, default=4.0, help="fin height per band, mm")
 ap.add_argument("--spacer", type=float, default=1.0)
 ap.add_argument("--width", type=float, default=6.0, help="fin width along the face")
+ap.add_argument("--no-fins", action="store_true", help="bridges only: no column, no fins; only Bridge lines get the band speed")
 ap.add_argument("--bridge", type=float, default=10.0, help="bridge span per band, mm (0 = none)")
 ap.add_argument("--deck", type=float, default=0.8, help="bridge deck thickness, mm")
 ap.add_argument("--printer", default="Voron 2.4 300 0.2 Slicer Retraction")
@@ -41,7 +42,7 @@ WORK = os.path.expanduser("~/.cache/overhang_test"); shutil.rmtree(WORK, ignore_
 C, B = a.core, 1.0
 band_h = a.spacer + a.fin
 H = B + band_h * len(speeds)
-solid = mf.Manifold.cube([C, C, H]).translate([-C / 2, -C / 2, 0])
+solid = mf.Manifold() if a.no_fins else mf.Manifold.cube([C, C, H]).translate([-C / 2, -C / 2, 0])
 def fin(angle, z0):
     """Fin on the +X face: underside from (x=C/2, z0) rising outward at `angle` from vertical, flat top."""
     d = a.fin * math.tan(math.radians(angle))
@@ -52,7 +53,7 @@ def fin(angle, z0):
     body = mf.Manifold.extrude(poly, w)                    # XY polygon extruded along Z -> rotate into place
     body = body.rotate([90, 0, 0]).translate([0, w / 2, 0])
     return body
-for k in range(len(speeds)):
+for k in (range(len(speeds)) if not a.no_fins else []):
     z0 = B + k * band_h + a.spacer
     for side, ang in enumerate(angles[:4]):
         solid = solid + fin(ang, z0).rotate([0, 0, [270, 0, 90, 180][side]])   # front, right, back, left
@@ -60,7 +61,7 @@ if a.bridge:
     # Bridge per band, beside the column (behind the back fin): two 3 x 6 mm pillars `bridge` mm apart, full
     # height, and at the top of every band a deck spanning the gap over air (owner 2026-12-02: the 10 mm span
     # failed on the temp tower). The deck's bottom layer is a Bridge in Orca; it gets the band's speed too.
-    back = C / 2 + a.fin * math.tan(math.radians(max(angles[2], 1))) + 5.0        # clear of the back fin
+    back = 0.0 if a.no_fins else C / 2 + a.fin * math.tan(math.radians(max(angles[2], 1))) + 5.0   # clear of the back fin
     pw, pd = 3.0, 6.0
     for sx in (-1, 1):
         x0 = sx * (a.bridge / 2 + pw / 2) - pw / 2
@@ -97,12 +98,12 @@ for l in src:
         z = float(l[3:]); b = band_of(z)
         if z > B and b != cur_band:
             cur_band = b
-            out.append(l); out.append(f"M117 Overhang band {b + 1}: {speeds[b]:g} mm/s")
-            out.append(f"RESPOND MSG=\"Overhang band {b + 1}/{len(speeds)}: overhang walls and bridge at {speeds[b]:g} mm/s (Z {z:.2f})\"")
+            out.append(l); out.append(f"M117 {'Bridge' if a.no_fins else 'Overhang'} band {b + 1}: {speeds[b]:g} mm/s")
+            out.append(f"RESPOND MSG=\"{'Bridge' if a.no_fins else 'Overhang'} band {b + 1}/{len(speeds)}: {'bridge' if a.no_fins else 'overhang walls and bridge'} at {speeds[b]:g} mm/s (Z {z:.2f})\"")
             continue
     if l.startswith(";TYPE:"):
         typ = l[6:].strip()
-    if typ.lower() in ("overhang wall", "bridge") and z > B and l.startswith("G1 ") and " E" in l and (" X" in l or " Y" in l):
+    if typ.lower() in (("bridge",) if a.no_fins else ("overhang wall", "bridge")) and z > B and l.startswith("G1 ") and " E" in l and (" X" in l or " Y" in l):
         b = band_of(z); fr = f"F{speeds[b] * 60:.0f}"
         l = re.sub(r"F[\d.]+", fr, l) if "F" in l else l + " " + fr
         changed[b] += 1
@@ -111,9 +112,11 @@ for l in src:
     out.append(l)
     if l.startswith("PRINT_END") and a.kamp_flow:
         out.append("SET_GCODE_VARIABLE MACRO=_KAMP_Settings VARIABLE=flow_rate VALUE=12   ; back to the default purge")
-hdr = (f"; Overhang + {a.bridge:g} mm bridge speed test (tools/overhang_test.py): {len(speeds)} bands, angles {a.angles} deg from vertical "
-       f"(front/right/back/left), overhang walls at {a.speeds} mm/s bottom to top; band k from Z "
+what = (f"{a.bridge:g} mm bridge only (two pillars, a deck at each band top)" if a.no_fins else
+        f"overhang fins {a.angles} deg from vertical (front/right/back/left)" + (f" + {a.bridge:g} mm bridge" if a.bridge else ""))
+hdr = (f"; Speed test (tools/overhang_test.py): {len(speeds)} bands, {what}; "
+       f"{'bridge' if a.no_fins else 'overhang walls and bridge'} at {a.speeds} mm/s bottom to top; band k from Z "
        f"{B + a.spacer:g}+{band_h:g}*(k-1), fins {a.fin:g} mm tall")
 open(a.out, "w").write(hdr + "\n" + "\n".join(out) + "\n")
 t = next((l for l in src if "estimated printing time (normal mode)" in l), "").split("=")[-1].strip()
-print(f"{a.out}: overhang wall moves changed per band {changed}; Orca estimate {t}")
+print(f"{a.out}: {'bridge' if a.no_fins else 'overhang/bridge'} moves set per band {changed}; Orca estimate {t}")
