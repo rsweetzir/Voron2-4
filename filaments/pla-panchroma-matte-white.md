@@ -3,8 +3,8 @@
 For fine dollhouse parts (switches, fixtures, doorknobs). Polymaker: 190–230 °C, bed 25–60 °C, fan on
 (full), up to 24 mm³/s on a 0.4 nozzle, dry 55 °C 6 h if needed; slightly more abrasive than plain PLA.
 
-Status: **temperature chosen (215 °C)**; overhang speed, pressure advance and flow still to calibrate on
-the 0.2 mm nozzle.
+Status: **temperature (215 °C) and overhang speeds chosen**; bridge speed, pressure advance and flow still to
+calibrate on the 0.2 mm nozzle.
 
 | Setting | Value | How it was found |
 |---|---|---|
@@ -14,7 +14,7 @@ the 0.2 mm nozzle.
 | Max volumetric speed | 2.5 mm³/s | 0.2 mm nozzle (the 24 mm³/s figure is for 0.4) |
 | Retraction | slicer 0.5 mm @ 35/30, 1.5 mm wipe (70% before), z-hop 0.2 | Blobbing on the tower with firmware retraction; set in the printer profile `Voron 2.4 300 0.2 Slicer Retraction` |
 | Pressure advance | 0.04 (not yet calibrated for 0.2) | carried over from the 0.4-nozzle PLA profiles |
-| Overhang speed | to do | see the overhang test |
+| Overhang speed | 20 / 15 / 10 / 8 mm/s (Orca's 1/4 / 2/4 / 3/4 / 4/4 overhang groups) | Overhang speed test 2026-12-02 (fins 40/50/60/70 deg, bands 5-25 mm/s, 215 C, fan 100%): 40-50 deg clean up to 15 mm/s, rough from 20; 60 deg best at 10 (15 borderline); 70 deg droops at every speed, even 5 mm/s, so design out or support anything that steep. At 0.08 mm layers and 0.22 mm lines 40-50 deg fall in Orca's 2/4 group, 60 deg in 3/4, 70 deg in 4/4 |
 
 Hotend notes: K1-style high-temperature kit in the V6 heatbreak: 60 W heater, NTC 100K B3950 thermistor
 (Klipper `Generic 3950`), PID 47.396/4.861/115.529 at 240 °C; the silicone sock was torn (patched, new one
