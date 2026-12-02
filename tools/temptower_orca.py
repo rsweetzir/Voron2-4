@@ -33,6 +33,7 @@ ap.add_argument("--soak", type=int, default=0, help="PRINT_START SOAK= minutes")
 ap.add_argument("--name", default="Panchroma Matte PLA")
 ap.add_argument("--nozzle", type=float, default=0.4, help="nozzle diameter (0.2: 0.22 mm lines, slow speeds, low flow)")
 ap.add_argument("--raft-w", type=float, default=0.5, help="raft line width")
+ap.add_argument("--fan", type=int, default=100, help="part fan %% on the tower (raft: half of it)")
 ap.add_argument("--kamp-flow", type=float, default=0, help="KAMP purge mm3/s for this print (0 = leave; set back to 12 after)")
 a = ap.parse_args()
 
@@ -95,7 +96,8 @@ proc.update(type="process", name="temptower fine", print_settings_id="temptower 
 fil = resolve("Generic PLA template @Voron Voron 2.4 300 0.4 nozzle")
 fil.update(type="filament", name="temptower fine", filament_settings_id=["temptower fine"],
            filament_start_gcode=[""], enable_pressure_advance=["0"], filament_flow_ratio=["1"],
-           fan_min_speed=["100"], fan_max_speed=["100"], close_fan_the_first_x_layers=["0"],
+           fan_min_speed=[str(a.fan)], fan_max_speed=[str(a.fan)], close_fan_the_first_x_layers=["0"],
+           overhang_fan_speed=[str(a.fan)], enable_overhang_bridge_fan=["1"],
            slow_down_layer_time=[f"{a.min_layer:g}"], slow_down_min_speed=["10"],
            filament_max_volumetric_speed=["24"])        # Polymaker: up to 24 mm3/s (0.4 nozzle)
 if a.nozzle < 0.4:                                     # small nozzle: narrow lines, slow, low flow
@@ -177,7 +179,7 @@ for L in range(a.raft_layers):
     v = (25 if L == 0 else 60) if a.nozzle >= 0.4 else (10 if L == 0 else 25)
     g(f";LAYER_CHANGE"); g(f";Z:{z:.3f}"); g(f";TYPE:Raft {L + 1}/{a.raft_layers}")
     g(f"G1 Z{z:.3f} F600")
-    if L == 1: g("M106 S128")
+    if L == 1: g(f"M106 S{round(255 * a.fan / 200)}")
     # perimeter
     pts = [(rx0, ry0), (rx1, ry0), (rx1, ry1), (rx0, ry1), (rx0, ry0)]
     g("G10"); g(f"G0 X{rx0:.3f} Y{ry0:.3f} F12000"); g("G11"); pos[:] = [rx0, ry0]
@@ -195,7 +197,7 @@ for L in range(a.raft_layers):
         d = math.hypot(p1[0] - p0[0], p1[1] - p0[1]); e = d * W * a.raft_lh / FIL_A
         g(f"G1 X{p1[0]:.3f} Y{p1[1]:.3f} E{e:.5f} F{v * 60}"); est["t"] += d / v + W / v; est["e"] += e
     g("G10"); g(f"G1 Z{z + 0.4:.3f} F600"); g("G11")
-g("M106 S255")
+g(f"M106 S{round(255 * a.fan / 100)}")
 # tower: each 10 mm block at its temperature, counted from the raft top
 cur = None
 for l in body:
