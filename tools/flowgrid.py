@@ -3,8 +3,8 @@
 """Flow-ratio test sliced by OrcaSlicer: a 4 x 4 grid of small squares, each at its own flow.
 
 Every square is a real Orca print (walls, --bottom bottom layers, --infill gyroid, --top top layers) sliced
-with the given presets; afterwards every extrusion inside a square's EXCLUDE_OBJECT block is scaled by that
-square's flow, so all 16 share one slice and differ only in flow.
+with the given presets; every extrusion inside a square's EXCLUDE_OBJECT block is then scaled by that square's
+flow, so all 16 share one slice and differ only in flow. Mainsail's status message shows the current square's flow.
 
 Squares are numbered by notches cut through the full height of the walls, readable from the side:
   notches in the FRONT edge = column (1-4, left to right), notches in the LEFT edge = row (1-4, front to back).
@@ -73,21 +73,23 @@ src = open(f"{WORK}/out/plate_1.gcode").read().splitlines()
 if not any(l.startswith("M83") for l in src):
     sys.exit("expected relative extrusion (M83)")
 
-# ---- scale every extrusion inside each object's block by its flow
+# ---- scale every extrusion inside each object's block by its flow (positive E with XY only: retracts, wipes
+# and unretracts stay as sliced). Not M221: Klipper's M221 scales retracts too, so a square retracting at 74 %
+# and the next unretracting at 104 % would leave a blob. M117 shows the flow in Mainsail's status message.
 out, cur, scaled = [], None, [0] * 16
-name_flow = {}
 for l in src:
     m = re.match(r"EXCLUDE_OBJECT_START NAME=(\S+)", l)
     if m:
-        k = int(re.search(r"flow(\d\d)", m.group(1)).group(1)) - 1
-        cur = flows[k] / 100; name_flow[m.group(1)] = k
-    elif l.startswith("EXCLUDE_OBJECT_END"):
+        cur = int(re.search(r"flow(\d\d)", m.group(1)).group(1)) - 1
+        out.append(l); out.append(f"M117 Flow {flows[cur]:g}% (row {cur // 4 + 1} col {cur % 4 + 1})")
+        continue
+    if l.startswith("EXCLUDE_OBJECT_END"):
         cur = None
     elif cur is not None and l.startswith("G1 ") and (" X" in l or " Y" in l):
-        e = re.search(r" E(\d*\.?\d+)", l)                        # positive E only: wipes/retracts stay
+        e = re.search(r" E(\d*\.?\d+)", l)
         if e:
-            l = l[:e.start()] + f" E{float(e.group(1)) * cur:.5f}" + l[e.end():]
-            scaled[k] += 1
+            l = l[:e.start()] + f" E{float(e.group(1)) * flows[cur] / 100:.5f}" + l[e.end():]
+            scaled[cur] += 1
     out.append(l)
     if l.startswith("PRINT_START"):
         out.append(f'RESPOND MSG="Flow grid: 16 squares {flows[0]:g}-{flows[-1]:g}%, front row first, left to right"')
@@ -101,4 +103,4 @@ for k in range(16):
     hdr.append(f";   row {k // 4 + 1} col {k % 4 + 1} at X{centres[k][0]:.0f} Y{centres[k][1]:.0f}: {flows[k]:g}%")
 open(a.out, "w").write("\n".join(hdr + out) + "\n")
 t = next((l for l in src if "estimated printing time (normal mode)" in l), "").split("=")[-1].strip()
-print(f"{a.out}: extrusions scaled per square {scaled}; Orca estimate {t}")
+print(f"{a.out}: extrusions per square {scaled}; Orca estimate {t}")
