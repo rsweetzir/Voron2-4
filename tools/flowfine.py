@@ -27,6 +27,7 @@ ap.add_argument("--size", type=float, default=15.0); ap.add_argument("--height",
 ap.add_argument("--top-layers", type=int, default=5)
 ap.add_argument("--speeds", default="60,80,80,80,25", help="outer,inner,fill,top,first layer mm/s")
 ap.add_argument("--dot-layers", type=int, default=1, help="layers of label dots (more for thin layers)")
+ap.add_argument("--dot-len", type=float, default=0, help="label dash length, mm (0 = 0.9, or 0.8 for lines under 0.3)")
 a = ap.parse_args()
 NAME = a.name
 TEMP, FIRST_TEMP, BED, PA, RETRACT, RSPEED, FAN = a.temp, a.first_temp, a.bed, a.pa, a.retract, a.rspeed, a.fan
@@ -41,7 +42,7 @@ YS = [150 - SIZE, 150 + SIZE]
 CENTRES = [(x, y) for y in YS for x in XS]
 OUTER_F, INNER_F, FILL_F, TOP_F, FIRST_F = [float(v) * 60 for v in a.speeds.split(",")]
 TRAVEL_F = 200 * 60
-DOT = 0.9 if W > 0.3 else 0.8                 # label dots: short dashes on the top
+DOT = a.dot_len or (0.9 if W > 0.3 else 0.8)  # label dots: short dashes on the top
 DOT_PITCH = 1.6 if W > 0.3 else 1.0
 OUT = a.out or f"{NAME}_flow_{FLOWS[0]:g}-{FLOWS[-1]:g}.gcode"
 SVG = a.svg
