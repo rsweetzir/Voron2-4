@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT  (c) 2026 The Voron2-4 authors, see LICENSE
-# Fine flow test: eight 15x15mm solid squares printed together, layer by layer, each with its
+# Fine flow test: eight solid squares (15x15mm by default) printed together, layer by layer, each with its
 # own flow baked into the G-code extrusion amounts (base 1.00, no M221; PRINT_START resets M221
 # to 100). Squares are numbered 1-8 by raised dots along their front edge; front row left to
 # right is 1-4, back row 5-8. The top 5 layers all run at 45deg, so the top surface shows:
@@ -9,21 +9,42 @@
 # cal_<name>_flow (calibration.cfg _CAL_ASK).
 #   flowfine.py OUT.gcode [OUT.svg]
 #   e.g. tools/flowfine.py ~/Downloads/PLA_Matte_WoodBrown_flow_100-104.gcode
-import math, sys
+#   0.2 nozzle: --nozzle 0.2 --width 0.22 --lh 0.08 --first-lh 0.1 --size 12 --height 1.3 --dot-layers 3 ...
+import argparse, math, sys
 
-NAME = "PLA_Matte_WoodBrown"                  # _CAL filament name: saves cal_pla_matte_woodbrown_flow
-# "Voron PLA Matte Wood Brown" preset: 210C (215 first layer), bed 60, PA 0.05, retraction 0.2@40
-TEMP, FIRST_TEMP, BED, PA, RETRACT, RSPEED, FAN = 210, 215, 60, 0.05, 0.2, 40, 255
-FLOWS = [100.0, 100.6, 101.1, 101.7, 102.3, 102.9, 103.4, 104.0]   # percent, squares 1-8
-SIZE, HEIGHT, TOP_LAYERS = 15.0, 2.85, 5      # 0.25 + 13 x 0.2 = 2.85mm, 14 layers
-LH, FIRST_LH, W = 0.2, 0.25, 0.45
+ap = argparse.ArgumentParser()
+ap.add_argument("out", nargs="?"); ap.add_argument("svg", nargs="?")
+ap.add_argument("--name", default="PLA_Matte_WoodBrown", help="_CAL filament name (saves cal_<name>_flow)")
+ap.add_argument("--temp", type=float, default=210); ap.add_argument("--first-temp", type=float, default=215)
+ap.add_argument("--bed", type=float, default=60); ap.add_argument("--pa", type=float, default=0.05)
+ap.add_argument("--retract", type=float, default=0.2); ap.add_argument("--rspeed", type=float, default=40)
+ap.add_argument("--fan", type=int, default=255)
+ap.add_argument("--flows", default="100.0,100.6,101.1,101.7,102.3,102.9,103.4,104.0", help="8 percents, squares 1-8")
+ap.add_argument("--nozzle", type=float, default=0.4)
+ap.add_argument("--lh", type=float, default=0.2); ap.add_argument("--first-lh", type=float, default=0.25)
+ap.add_argument("--width", type=float, default=0.45, help="line width")
+ap.add_argument("--size", type=float, default=15.0); ap.add_argument("--height", type=float, default=2.85)
+ap.add_argument("--top-layers", type=int, default=5)
+ap.add_argument("--speeds", default="60,80,80,80,25", help="outer,inner,fill,top,first layer mm/s")
+ap.add_argument("--dot-layers", type=int, default=1, help="layers of label dots (more for thin layers)")
+a = ap.parse_args()
+NAME = a.name
+TEMP, FIRST_TEMP, BED, PA, RETRACT, RSPEED, FAN = a.temp, a.first_temp, a.bed, a.pa, a.retract, a.rspeed, a.fan
+FLOWS = [float(f) for f in a.flows.split(",")]
+assert len(FLOWS) == 8, "need 8 flows"
+SIZE, HEIGHT, TOP_LAYERS = a.size, a.height, a.top_layers
+LH, FIRST_LH, W = a.lh, a.first_lh, a.width
 FIL_A = math.pi * (1.75 / 2) ** 2
-XS, YS = [105.0, 135.0, 165.0, 195.0], [135.0, 165.0]   # 15mm gaps, centred on the bed
+GAP = SIZE                                    # gap between squares = one square
+XS = [150 + (i - 1.5) * 2 * SIZE for i in range(4)]
+YS = [150 - SIZE, 150 + SIZE]
 CENTRES = [(x, y) for y in YS for x in XS]
-OUTER_F, INNER_F, FILL_F, TOP_F, FIRST_F, TRAVEL_F = 60 * 60, 80 * 60, 80 * 60, 80 * 60, 25 * 60, 200 * 60
-DOT, DOT_PITCH = 0.9, 1.6                    # label dots: 0.9mm dashes, one extra layer on top
-OUT = sys.argv[1] if len(sys.argv) > 1 else f"{NAME}_flow_100-104.gcode"
-SVG = sys.argv[2] if len(sys.argv) > 2 else None
+OUTER_F, INNER_F, FILL_F, TOP_F, FIRST_F = [float(v) * 60 for v in a.speeds.split(",")]
+TRAVEL_F = 200 * 60
+DOT = 0.9 if W > 0.3 else 0.8                 # label dots: short dashes on the top
+DOT_PITCH = 1.6 if W > 0.3 else 1.0
+OUT = a.out or f"{NAME}_flow_{FLOWS[0]:g}-{FLOWS[-1]:g}.gcode"
+SVG = a.svg
 
 out, pos, state = [], [0.0, 0.0], {"retracted": False, "flow": 1.0}
 g = out.append
@@ -90,7 +111,7 @@ def square_layer(cx, cy, z, h, layer, top):
         ext(b[0], b[1], h, FIRST_F if first else (TOP_F if top else FILL_F))
 
 def label(cx, cy, n, z):
-    """n raised dashes (along Y) in a row 1.4mm inside the front edge, one 0.2mm layer."""
+    """n raised dashes (along Y) in a row 1.4mm inside the front edge, one layer."""
     x0 = cx - (n - 1) * DOT_PITCH / 2
     y0 = cy - SIZE / 2 + 1.4
     for k in range(n):
@@ -109,8 +130,8 @@ for k, ((cx, cy), fl) in enumerate(zip(CENTRES, FLOWS)):
 for k, (cx, cy) in enumerate(CENTRES):
     poly = ",".join(f"[{x:.1f},{y:.1f}]" for x, y in rect(cx, cy, SIZE / 2))
     g(f"EXCLUDE_OBJECT_DEFINE NAME=flow_{k + 1} CENTER={cx:.1f},{cy:.1f} POLYGON=[{poly}]")
-g(f"_CAL_BEGIN FILAMENT={NAME} TEMP={TEMP} RETRACT={RETRACT} RETRACT_SPEED={RSPEED} PA={PA} FLOW=100")
-g(f"PRINT_START EXTRUDER={FIRST_TEMP} BED={BED} FILAMENT=PLA")
+g(f"_CAL_BEGIN FILAMENT={NAME} TEMP={TEMP:g} RETRACT={RETRACT} RETRACT_SPEED={RSPEED} PA={PA} FLOW=100")
+g(f"PRINT_START EXTRUDER={FIRST_TEMP:g} BED={BED:g} FILAMENT=PLA NOZZLE={a.nozzle:g}")
 # filament start G-code of the preset
 g(f"SET_PRESSURE_ADVANCE ADVANCE={PA}")
 g(f"SET_RETRACTION RETRACT_LENGTH={RETRACT} RETRACT_SPEED={RSPEED} UNRETRACT_SPEED=30")
@@ -124,7 +145,7 @@ while z <= HEIGHT + 1e-6:
 for layer, z, h in layers:
     g(f";LAYER:{layer} Z:{z:.2f}")
     if layer == 1:
-        g(f"M104 S{TEMP}")
+        g(f"M104 S{TEMP:g}")
     if layer == 2:
         g(f"M106 S{FAN}")
     top = layer >= len(layers) - TOP_LAYERS
@@ -137,15 +158,17 @@ for layer, z, h in layers:
         square_layer(cx, cy, z, h, layer, top)
         retract()
         g(f"EXCLUDE_OBJECT_END NAME=flow_{k + 1}")
-# label dots: one more layer, at 100% flow so the dots don't differ between squares
-z = round(layers[-1][1] + LH, 3)
-g(f";LAYER:{len(layers)} Z:{z:.2f} label dots")
+# label dots: more layers, at 100% flow so the dots don't differ between squares
 state["flow"] = 1.0
-for k, (cx, cy) in enumerate(CENTRES):
-    g(f"EXCLUDE_OBJECT_START NAME=flow_{k + 1}")
-    label(cx, cy, k + 1, z)
-    retract()
-    g(f"EXCLUDE_OBJECT_END NAME=flow_{k + 1}")
+z = layers[-1][1]
+for d in range(a.dot_layers):
+    z = round(z + LH, 3)
+    g(f";LAYER:{len(layers) + d} Z:{z:.2f} label dots")
+    for k, (cx, cy) in enumerate(CENTRES):
+        g(f"EXCLUDE_OBJECT_START NAME=flow_{k + 1}")
+        label(cx, cy, k + 1, z)
+        retract()
+        g(f"EXCLUDE_OBJECT_END NAME=flow_{k + 1}")
 g(f"G1 Z{z + 10:.3f} F1200")
 g("M107")
 g("PRINT_END")                                # heaters off and filament parked before the question
