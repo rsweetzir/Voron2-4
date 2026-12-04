@@ -70,6 +70,6 @@
         "0"
     ],
     "filament_start_gcode": [
-        "; Voron PLA Panchroma Matte White (Polymaker Panchroma Matte PLA, Cotton White) on the 0.2 mm nozzle:\n; 215C from the 0.2-nozzle temp tower (2026-12-02; 230C discoloured slow prints). PA 0.04 not yet calibrated for 0.2.\nSET_PRESSURE_ADVANCE ADVANCE=0.04"
+        "; Voron PLA Panchroma Matte White (Polymaker Panchroma Matte PLA, Cotton White) on the 0.2 mm nozzle:\n; 215C from the 0.2-nozzle temp tower (2026-12-02; 230C discoloured slow prints). PA 0.05 from the 0.2-nozzle PA tower + chevron pattern (2026-12-03).\nSET_PRESSURE_ADVANCE ADVANCE=0.05"
     ]
 }
