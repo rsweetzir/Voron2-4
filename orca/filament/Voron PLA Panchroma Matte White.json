@@ -10,10 +10,10 @@
         "Panchroma"
     ],
     "nozzle_temperature": [
-        "215"
+        "190"
     ],
     "nozzle_temperature_initial_layer": [
-        "215"
+        "195"
     ],
     "hot_plate_temp": [
         "60"
@@ -43,7 +43,7 @@
         "0.94"
     ],
     "filament_max_volumetric_speed": [
-        "6"
+        "3"
     ],
     "fan_min_speed": [
         "100"
@@ -70,6 +70,6 @@
         "0"
     ],
     "filament_start_gcode": [
-        "; Voron PLA Panchroma Matte White (Polymaker Panchroma Matte PLA, Cotton White) on the 0.2 mm nozzle:\n; 215C from the 0.2-nozzle temp tower (2026-12-02; 230C discoloured slow prints). PA 0.05 from the 0.2-nozzle PA tower + chevron pattern (2026-12-03).\nSET_PRESSURE_ADVANCE ADVANCE=0.05"
+        "; Voron PLA Panchroma Matte White (Polymaker Panchroma Matte PLA, Cotton White) on the 0.2 mm nozzle:\n; 190C (first layer 195C): at 200-220C it oozes/strings at the seam whatever the retraction (2026-12-04 towers); 190C is clean. PA 0.05 from the 0.2-nozzle PA tower + chevron pattern (2026-12-03).\nSET_PRESSURE_ADVANCE ADVANCE=0.05"
     ]
 }

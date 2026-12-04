@@ -4,7 +4,7 @@ For fine dollhouse parts (switches, fixtures, doorknobs). Polymaker: 190–230 �
 (full), up to 24 mm³/s on a 0.4 nozzle, dry 55 °C 6 h if needed; slightly more abrasive than plain PLA.
 
 Status: **temperature (215 °C), overhang speeds, flow (94 %) and max volumetric speed (6 mm³/s) chosen**;
-bridge speed and retraction still to calibrate on the 0.2 mm nozzle.
+bridge speed still to calibrate; max volumetric to re-check at 190C on the 0.2 mm nozzle.
 
 | Setting | Value | How it was found |
 |---|---|---|
@@ -24,3 +24,18 @@ ordered). At 230 °C the heater needed 46/64/93% power with the part fan at 0/50
 
 OrcaSlicer presets: printer `Voron 2.4 300 0.2 Slicer Retraction`, process `Voron 0.08mm PLA 0.2`,
 filament `Voron PLA Panchroma Matte White`.
+
+## Seam ooze and retraction (2026-12-04)
+
+The large seam was ooze/stringing, built up as hairs at the seam on every travel. Two 10 mm towers 40 mm apart (`tools/retracttower.py`), 0.08 mm layers, PA 0.05, flow 94%:
+
+| Test | Result |
+|---|---|
+| 215C, retract length 0.2-1.2 mm @ 35 mm/s, no wipe | hair columns full height, no change with length |
+| retract 0.6 mm @ 40 + 1.5 mm wipe, temp 220 -> 200C | hairs at every band, perhaps slightly less at 200-205 |
+| 215C, retract 0.8 mm, speed 20-70 mm/s, no wipe | hairs full height |
+| **190C**, retract 0.8 mm, speed 20-70 mm/s, no wipe | **clean at every speed** |
+
+Found on the way: Klipper's derived extrude-only limits (79.8 mm/s, 798 mm/s^2) capped a 0.6 mm retract at ~22 mm/s; now max_extrude_only_velocity 120 / accel 5000 in ebb_extruder.cfg. The filament was not wet (sealed bag -> dryer, 22% RH, no popping) and the nozzle does not leak.
+
+Set: nozzle 190C, first layer 195C; retraction stays 0.5 mm @ 35 mm/s (speed made no difference). Max volumetric lowered 6 -> 3 mm^3/s until it is re-measured at 190C (6 was measured at 215C). Open question: the hotend uses the Generic 3950 curve since 2026-12-02; if it reads low, the real nozzle temperature is higher than set, which would also explain the ooze at 'only' 200-215C.
