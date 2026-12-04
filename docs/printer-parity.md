@@ -92,6 +92,9 @@ between (the fine pass probes from `qgl_fine_z`, 10 mm).
   `--restart`: Klipper can't reach ready) still work over the Pi, so shared changes can be
   deployed there and load at the first `FIRMWARE_RESTART` with power on. Then run one print (or
   `G32` + a heat soak) before anything else.
+- 2026-12-04: Las Vegas still needs commit 24d9091 deployed (`vegas/klipper/ebb_extruder.cfg`:
+  `max_extrude_only_velocity: 120`, `max_extrude_only_accel: 5000`; Edmonton has it). Deploy with
+  `tools/deploy_config.py vegas --restart` when it is back in January.
 
 ## Mesh cache (2026-11-28)
 
