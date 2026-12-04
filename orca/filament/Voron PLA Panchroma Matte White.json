@@ -70,6 +70,6 @@
         "0"
     ],
     "filament_start_gcode": [
-        "; Voron PLA Panchroma Matte White (Polymaker Panchroma Matte PLA, Cotton White) on the 0.2 mm nozzle:\n; 190C (first layer 195C): at 200-220C it oozes/strings at the seam whatever the retraction (2026-12-04 towers); 190C is clean. PA 0.05 from the 0.2-nozzle PA tower + chevron pattern (2026-12-03).\nSET_PRESSURE_ADVANCE ADVANCE=0.05"
+        "; Voron PLA Panchroma Matte White (Polymaker Panchroma Matte PLA, Cotton White) on the 0.2 mm nozzle:\n; 190C (first layer 195C): at 200-220C it oozes/strings at the seam whatever the retraction (2026-12-04 towers); 190C is clean. PA 0.045 from the 190C chevron pattern (2026-12-04; was 0.05 from the 215C tower + pattern, 2026-12-03).\nSET_PRESSURE_ADVANCE ADVANCE=0.045"
     ]
 }
