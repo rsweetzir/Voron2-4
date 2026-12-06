@@ -233,7 +233,7 @@
         "0"
     ],
     "retract_lift_enforce": [
-        "All Surfaces"
+        "Top and Bottom"
     ],
     "retract_restart_extra": [
         "0"
