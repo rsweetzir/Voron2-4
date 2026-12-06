@@ -37,15 +37,26 @@ ap.add_argument("--uspeed", type=float, default=25)
 ap.add_argument("--mark-every", type=float, default=20)
 ap.add_argument("--frame", type=float, default=0.035,
                 help="a normal print's Z0 above the raw tap: -tap_z_adjust in tap mode (Edmonton -0.035 -> 0.035)")
+ap.add_argument("--gap", type=float, help="gap above the raw tap at the left end (default --first-lh)")
+ap.add_argument("--flow-end", type=float, help="flow mode: flow (%%) at the right end; starts at --flow, steps every "
+                "--flow-step-mm; the gap stays at --gap (rise 0 unless --rise is given)")
+ap.add_argument("--flow-step-mm", type=float, default=10)
 ap.add_argument("--soak", type=int, help="PRINT_START SOAK= minutes (default: PRINT_START's own)")
 a = ap.parse_args()
 H = a.first_lh or a.nozzle / 2
-RISE = a.rise if a.rise is not None else a.nozzle / 2
+RISE = a.rise if a.rise is not None else (0.0 if a.flow_end is not None else a.nozzle / 2)
+G0 = a.gap if a.gap is not None else H
 W = a.width or round(a.nozzle * 1.125, 3)
 FIL_A = math.pi * (1.75 / 2) ** 2
 X0 = 150 - a.length / 2; X1 = X0 + a.length
 Y0 = a.y; Y1 = a.y + a.band
-zat = lambda x: H + RISE * (x - X0) / a.length
+zat = lambda x: G0 + RISE * (x - X0) / a.length
+def flowat(x):
+    if a.flow_end is None:
+        return a.flow
+    steps = round(a.length / a.flow_step_mm)
+    k = min(int((x - X0 + 1e-6) / a.flow_step_mm), steps)
+    return a.flow + (a.flow_end - a.flow) * k / steps
 out, pos, st = [], [0.0, 0.0], {"retracted": True}
 g = out.append
 
@@ -53,7 +64,7 @@ def ext(x, y, z):
     if st["retracted"]:
         g("G11"); st["retracted"] = False
     d = math.hypot(x - pos[0], y - pos[1])
-    g(f"G1 X{x:.3f} Y{y:.3f} Z{z:.4f} E{d * W * H * a.flow / 100 / FIL_A:.5f} F{a.speed * 60:.0f}")
+    g(f"G1 X{x:.3f} Y{y:.3f} Z{z:.4f} E{d * W * H * flowat(x) / 100 / FIL_A:.5f} F{a.speed * 60:.0f}")
     pos[0], pos[1] = x, y
 
 def travel(x, y, z):
@@ -63,9 +74,11 @@ def travel(x, y, z):
     pos[0], pos[1] = x, y
 
 g(f"; First-layer Z band (tools/zband.py): {a.length:g} x {a.band:g} mm at Y{Y0:g}-{Y1:g}, raw tap Z0 (PRINT_START TAP_ADJUST=0),")
-g(f"; gap above the tap {H:g} -> {H + RISE:g} mm left to right ({RISE / a.length * 10:.3f} mm per 10 mm),")
-g(f"; plastic fixed for {H:g} x {W:g} mm lines, {a.speed:g} mm/s ({H * W * a.speed:.1f} mm3/s), flow {a.flow:g}%, {a.temp:g}C, bed {a.bed:g}")
-g(f"; ticks below every {a.mark_every:g} mm (long every 50); tick above = current first layer (tap + {H + a.frame:g})")
+g(f"; gap above the tap {G0:g} -> {G0 + RISE:g} mm left to right ({RISE / a.length * 10:.3f} mm per 10 mm),")
+if a.flow_end is not None:
+    g(f"; FLOW band: flow {a.flow:g}% -> {a.flow_end:g}% left to right, a step every {a.flow_step_mm:g} mm; notch above = 100%")
+g(f"; plastic for {H:g} x {W:g} mm lines, {a.speed:g} mm/s ({H * W * a.speed:.1f} mm3/s at 100%), flow {a.flow:g}%, {a.temp:g}C, bed {a.bed:g}")
+g(f"; notches below every {a.mark_every:g} mm (long every 50); notch above = " + ("100% flow" if a.flow_end is not None else f"current first layer (tap + {H + a.frame:g})"))
 g(f"EXCLUDE_OBJECT_DEFINE NAME=z_band CENTER=150,{(Y0 + Y1) / 2:g} POLYGON=[[{X0 - 1:.1f},{Y0 - 7:.1f}],"
   f"[{X1 + 1:.1f},{Y0 - 7:.1f}],[{X1 + 1:.1f},{Y1 + 5:.1f}],[{X0 - 1:.1f},{Y1 + 5:.1f}]]")
 soak = f" SOAK={a.soak}" if a.soak is not None else ""
@@ -79,7 +92,10 @@ g(";LAYER_CHANGE"); g(f";Z:{H:.3f}")
 n = int(a.length / W)
 travel(X0, Y0, zat(X0))
 marks = [X0 + k * a.mark_every for k in range(int(a.length / a.mark_every) + 1)]
-cur = X0 + a.frame / RISE * a.length if 0 <= a.frame <= RISE else None
+if a.flow_end is not None:
+    cur = X0 + (100 - a.flow) / (a.flow_end - a.flow) * a.length if min(a.flow, a.flow_end) <= 100 <= max(a.flow, a.flow_end) else None
+else:
+    cur = X0 + (H + a.frame - G0) / RISE * a.length if RISE and 0 <= H + a.frame - G0 <= RISE else None
 # Notches are part of the band's loop (owner, 2026-12-06: separate ticks printed thin, joined by
 # travel strings): at a mark, the line heading to the front edge (odd lines) runs on past it, the
 # step right happens out there and the next line comes back from it -> a 2-line notch.
@@ -103,5 +119,5 @@ g("G10"); g("EXCLUDE_OBJECT_END NAME=z_band")
 g("SET_PRESSURE_ADVANCE ADVANCE=0"); g("SET_VELOCITY_LIMIT ACCEL=3000 SQUARE_CORNER_VELOCITY=5")
 g("PRINT_END")
 open(a.out, "w").write("\n".join(out) + "\n")
-print(f"{a.out}: {n + 1} lines, tap + {H:g} -> {H + RISE:g} mm over {a.length:g} mm, "
-      f"current first layer tick at {'%.0f mm' % (cur - X0) if cur is not None else 'off the band'}")
+print(f"{a.out}: {n + 1} lines, tap + {G0:g} -> {G0 + RISE:g} mm, flow {a.flow:g} -> {a.flow_end if a.flow_end is not None else a.flow:g}% over {a.length:g} mm, "
+      f"notch above at {'%.0f mm' % (cur - X0) if cur is not None else 'off the band'}")
