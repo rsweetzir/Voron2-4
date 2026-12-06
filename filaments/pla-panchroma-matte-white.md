@@ -41,3 +41,11 @@ Found on the way: Klipper's derived extrude-only limits (79.8 mm/s, 798 mm/s^2) 
 Set: nozzle 190C, first layer 195C; retraction stays 0.5 mm @ 35 mm/s (speed made no difference). Max volumetric lowered 6 -> 3 mm^3/s until it is re-measured at 190C (6 was measured at 215C).
 
 **2026-12-04, 190C max flow:** E-spiral 0.22 mm lines 1->5 mm^3/s (Panchroma_Matte_White_maxflow_E_spiral_0.2nozzle_0.08_190C_1-5mm3s.gcode) ran clean to the top, so max volumetric is **5 mm^3/s** (the highest measured at 190C; the real limit may be higher, untested). A small pressure-advance wave was still visible: PA 0.05 was tuned at 215C, re-checked at 190C: 0.045 (chevron 7 of the 190C pattern). Open question: the hotend uses the Generic 3950 curve since 2026-12-02; if it reads low, the real nozzle temperature is higher than set, which would also explain the ooze at 'only' 200-215C.
+
+## 0.8 nozzle (2026-12-06)
+
+One filament profile for both nozzles (owner): PA stays **0.045**. The 0.8 chevron pattern (PA 0-0.08, 0.4 mm
+layers, 0.88 mm lines, 30 mm/s = 10.6 mm³/s, 210 °C, `Panchroma_Matte_White_PA_pattern_0.8nozzle_0.4_210C_0-0.08.gcode`)
+was only seen in a distant photo: PA 0-0.01 tips slightly round, no notch anywhere up to 0.08, so 0.045 is
+inside the good range but not pinned down. Re-test with close-up photos if 0.8 corners bulge or gap.
+The profile's 5 mm³/s cap and 190 °C come from the 0.2 tests: on the 0.8 they hold prints to ~14 mm/s.
