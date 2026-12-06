@@ -27,6 +27,7 @@ ap.add_argument("--width", type=float, default=0.22); ap.add_argument("--flow", 
 ap.add_argument("--temp", type=float, default=215); ap.add_argument("--bed", type=float, default=60)
 ap.add_argument("--nozzle", type=float, default=0.2); ap.add_argument("--filament", default="PLA")
 ap.add_argument("--base-pa", type=float, default=0.04)
+ap.add_argument("--cy", type=float, default=150.0, help="Y of the chevron tips (move it to keep clear of other tests on the bed)")
 ap.add_argument("--retract", type=float, default=0.5); ap.add_argument("--rspeed", type=float, default=35)
 ap.add_argument("--fan", type=int, default=255); ap.add_argument("--mark-every", type=int, default=4)
 a = ap.parse_args()
@@ -39,7 +40,7 @@ span = a.arm * s45                                   # chevron height above/belo
 dx_line = W / s45                                    # X shift between parallel lines -> W apart at 45 deg
 total_w = span + (a.count - 1) * a.pitch + (a.lines - 1) * dx_line
 X0 = 150 - total_w / 2                               # left ends of the first chevron's arms
-CY = 150.0
+CY = a.cy
 out, pos, st = [], [0.0, 0.0], {"retracted": False}
 g = out.append
 
