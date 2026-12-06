@@ -22,5 +22,5 @@ printer as `cal_polymaker_asa_red_*`.
 ASA notes: print enclosed (doors and lid closed); a longer heat soak helps (at a 100°C+
 bed PRINT_START soaks 20 min).
 
-OrcaSlicer presets: `Voron ASA Polymaker Red` (filament, only listed with the ASA
-process) and `Voron 0.20mm ASA` (process).
+OrcaSlicer presets: `Voron ASA Polymaker` (filament, any Polymaker ASA colour; named `Voron ASA Polymaker Red`
+until 2026-12-06), `Voron 0.20mm ASA` (process, 0.2/0.4 nozzle) and `Voron 0.40mm ASA 0.8 (untested)` (0.8 nozzle).

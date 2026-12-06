@@ -38,9 +38,7 @@
     "bottom_shell_layers": "2",
     "sparse_infill_density": "4.43%",
     "sparse_infill_pattern": "gyroid",
-    "compatible_printers": [
-        "Voron 2.4 350 0.6 Vegas"
-    ],
+    "compatible_printers": [],
     "compatible_printers_condition": "",
     "initial_layer_speed": "30",
     "initial_layer_infill_speed": "45",

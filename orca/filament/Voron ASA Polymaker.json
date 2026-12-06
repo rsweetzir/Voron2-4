@@ -1,6 +1,6 @@
 {
     "activate_air_filtration": [
-        "0"
+        "1"
     ],
     "activate_air_filtration_during_print": [
         "1"
@@ -41,14 +41,7 @@
     "close_fan_the_first_x_layers": [
         "3"
     ],
-    "compatible_printers": [
-        "Voron 2.4 300 0.2 Slicer Retraction",
-        "Voron 2.4 300 0.4 FW Retraction",
-        "Voron 2.4 300 0.2 nozzle",
-        "Voron 2.4 300 0.4 nozzle",
-        "Voron 2.4 300 0.8 FW Retraction",
-        "Voron 2.4 300 0.8 nozzle"
-    ],
+    "compatible_printers": [],
     "compatible_printers_condition": "",
     "compatible_prints": [],
     "compatible_prints_condition": "",
@@ -56,10 +49,10 @@
         "70"
     ],
     "cool_plate_temp": [
-        "60"
+        "105"
     ],
     "cool_plate_temp_initial_layer": [
-        "60"
+        "105"
     ],
     "default_filament_colour": [
         ""
@@ -77,19 +70,19 @@
         "0"
     ],
     "eng_plate_temp": [
-        "0"
+        "105"
     ],
     "eng_plate_temp_initial_layer": [
-        "0"
+        "105"
     ],
     "fan_cooling_layer_time": [
-        "20"
+        "35"
     ],
     "fan_max_speed": [
-        "100"
+        "0"
     ],
     "fan_min_speed": [
-        "20"
+        "0"
     ],
     "filament_adaptive_volumetric_speed": [
         "0"
@@ -116,10 +109,10 @@
         "4"
     ],
     "filament_cost": [
-        "30"
+        "20"
     ],
     "filament_density": [
-        "1.27"
+        "1.04"
     ],
     "filament_deretraction_speed": [
         "nil"
@@ -134,7 +127,7 @@
         "Direct Drive Standard"
     ],
     "filament_flow_ratio": [
-        "0.96"
+        "1"
     ],
     "filament_flush_temp": [
         "0"
@@ -142,7 +135,7 @@
     "filament_flush_volumetric_speed": [
         "0"
     ],
-    "filament_id": "P3636c68",
+    "filament_id": "Pac30b4b",
     "filament_ironing_flow": [
         "nil"
     ],
@@ -207,7 +200,7 @@
         "nil"
     ],
     "filament_retract_when_changing_layer": [
-        "0"
+        "1"
     ],
     "filament_retraction_distances_when_cut": [
         "nil"
@@ -222,7 +215,7 @@
         "nil"
     ],
     "filament_settings_id": [
-        "Voron PETG Clear"
+        "Voron ASA Polymaker"
     ],
     "filament_shrink": [
         "100%"
@@ -240,7 +233,7 @@
         "0"
     ],
     "filament_start_gcode": [
-        "; Voron PETG Clear: Klipper owns PA and retraction\nSET_PRESSURE_ADVANCE ADVANCE=0.04\nSET_RETRACTION RETRACT_LENGTH=0.4 RETRACT_SPEED=60 UNRETRACT_SPEED=30"
+        "; Voron ASA Polymaker (calibration suite v5, 2026-10-11): Klipper owns PA and retraction\nSET_PRESSURE_ADVANCE ADVANCE=0.05\nSET_RETRACTION RETRACT_LENGTH=1.0 RETRACT_SPEED=40 UNRETRACT_SPEED=25"
     ],
     "filament_toolchange_delay": [
         "0"
@@ -261,7 +254,7 @@
         "4"
     ],
     "filament_type": [
-        "PETG"
+        "ASA"
     ],
     "filament_unloading_speed": [
         "90"
@@ -273,16 +266,16 @@
         "Generic"
     ],
     "filament_wipe": [
-        "0"
+        "nil"
     ],
     "filament_wipe_distance": [
         "nil"
     ],
     "filament_z_hop": [
-        "nil"
+        "0.4"
     ],
     "filament_z_hop_types": [
-        "nil"
+        "Normal Lift"
     ],
     "first_x_layer_fan_speed": [
         "0"
@@ -292,15 +285,15 @@
         "0"
     ],
     "hot_plate_temp": [
-        "80"
+        "105"
     ],
     "hot_plate_temp_initial_layer": [
-        "80"
+        "105"
     ],
     "idle_temperature": [
         "0"
     ],
-    "inherits": "Generic PETG @System",
+    "inherits": "Generic ASA @System",
     "internal_bridge_fan_speed": [
         "-1"
     ],
@@ -310,24 +303,24 @@
     "long_retractions_when_ec": [
         "0"
     ],
-    "name": "Voron PETG Clear",
+    "name": "Voron ASA Polymaker",
     "nozzle_temperature": [
-        "235"
+        "250"
     ],
     "nozzle_temperature_initial_layer": [
-        "235"
+        "250"
     ],
     "nozzle_temperature_range_high": [
-        "260"
+        "280"
     ],
     "nozzle_temperature_range_low": [
-        "220"
+        "240"
     ],
     "overhang_fan_speed": [
-        "100"
+        "40"
     ],
     "overhang_fan_threshold": [
-        "95%"
+        "50%"
     ],
     "pellet_flow_coefficient": [
         "0.4157"
@@ -348,10 +341,10 @@
         "1"
     ],
     "slow_down_layer_time": [
-        "8"
+        "3"
     ],
     "slow_down_min_speed": [
-        "10"
+        "20"
     ],
     "supertack_plate_temp": [
         "35"
@@ -363,7 +356,7 @@
         "-1"
     ],
     "temperature_vitrification": [
-        "70"
+        "100"
     ],
     "textured_cool_plate_temp": [
         "40"
@@ -372,10 +365,10 @@
         "40"
     ],
     "textured_plate_temp": [
-        "80"
+        "105"
     ],
     "textured_plate_temp_initial_layer": [
-        "80"
+        "105"
     ],
     "version": "2.4.0.2",
     "volumetric_speed_coefficients": [

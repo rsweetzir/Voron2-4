@@ -15,4 +15,4 @@ Earlier v1 plate gave 220°C / 0.4mm / PA 0.06 / flow 96% (superseded).
 
 Notes: marble filler is mildly abrasive and can clog at high flow; a hardened nozzle is recommended for regular use.
 
-OrcaSlicer preset: `Voron PLA Marble` (inherits Generic PLA template). Only this preset carries the 13.5 mm³/s cap.
+OrcaSlicer preset: `Voron PLA Marble (untested)` (no Orca print with it yet; inherits Generic PLA template). Only this preset carries the 13.5 mm³/s cap.

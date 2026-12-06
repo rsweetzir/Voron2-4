@@ -24,7 +24,7 @@
     "default_nozzle_volume_type": [
         "Standard"
     ],
-    "default_print_profile": "Voron 0.40mm PLA 0.8",
+    "default_print_profile": "Voron 0.40mm PLA 0.8 (untested)",
     "deretraction_speed": [
         "30"
     ],

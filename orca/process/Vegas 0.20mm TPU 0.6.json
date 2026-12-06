@@ -48,9 +48,7 @@
     "bottom_shell_layers": "4",
     "sparse_infill_density": "15%",
     "sparse_infill_pattern": "gyroid",
-    "compatible_printers": [
-        "Voron 2.4 350 0.6 Vegas"
-    ],
+    "compatible_printers": [],
     "compatible_printers_condition": "",
     "brim_width": "8",
     "brim_ears_max_angle": "125",

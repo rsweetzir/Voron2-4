@@ -25,12 +25,7 @@
     "brim_width": "8",
     "calib_flowrate_topinfill_special_order": "0",
     "combine_brims": "0",
-    "compatible_printers": [
-        "Voron 2.4 300 0.2 Slicer Retraction",
-        "Voron 2.4 300 0.4 FW Retraction",
-        "Voron 2.4 300 0.2 nozzle",
-        "Voron 2.4 300 0.4 nozzle"
-    ],
+    "compatible_printers": [],
     "compatible_printers_condition": "",
     "counterbore_hole_bridging": "none",
     "default_acceleration": "4000",
@@ -264,7 +259,7 @@
     "small_perimeter_speed": "50%",
     "small_perimeter_threshold": "0",
     "solid_infill_direction": "90",
-    "solid_infill_rotate_template": "",
+    "solid_infill_rotate_template": "90",
     "sparse_infill_acceleration": "100%",
     "sparse_infill_density": "15%",
     "sparse_infill_filament_id": "0",
@@ -388,6 +383,5 @@
     "zaa_dont_alternate_fill_direction": "0",
     "zaa_enabled": "0",
     "zaa_min_z": "0.05",
-    "zaa_minimize_perimeter_height": "35",
-    "rotate_solid_infill_direction": "0"
+    "zaa_minimize_perimeter_height": "35"
 }

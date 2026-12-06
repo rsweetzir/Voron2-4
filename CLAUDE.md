@@ -28,6 +28,19 @@ Read `docs/printer-parity.md` before changing any Klipper macro or printer confi
 - Klipper on these printers: `[gcode_arcs]` is required (Orca arc fitting), Mainsail
   "Save Z offset" must not be used (eddy probe: it shifts the calibration table).
 
+## OrcaSlicer presets (rule set by the repository owner, 2026-12-06)
+
+- Every printer profile sees every filament and process preset: `compatible_printers`,
+  `compatible_prints` empty and their `_condition`s "" in every filament and process in orca/.
+  Restricting them hid the calibrated filament in Orca (Voron ASA Polymaker with the new 0.8 ASA
+  process) and Orca fell back to system presets without saying so.
+- A preset no one has printed with gets " (untested)" at the end of its name (file name, `name`,
+  `print_settings_id`/`filament_settings_id`, and any `default_*_profile` pointing at it). Remove
+  it only after seeing a photo of a print made with that preset. New presets start untested.
+- Renaming a preset: also delete the old-named .json/.info from
+  ~/Library/Application Support/OrcaSlicer/user/default/ (install-orca-presets.sh never deletes),
+  or Orca shows both.
+
 ## Gridfinity prints (rule set by the repository owner, 2026-11-09)
 
 - Slice with a brim (8 mm, see placement below; mouse ears until 2026-11-16): each Gridfinity foot is

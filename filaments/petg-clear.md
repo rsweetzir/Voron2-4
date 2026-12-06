@@ -13,6 +13,6 @@ Dry at 65°C for 4–6 h before tuning; wet PETG strings regardless of settings.
 
 ## OrcaSlicer presets
 
-- `Voron PETG Clear` (functional, default): settings above, max volumetric 16 mm³/s.
+- `Voron PETG Clear (untested)` (functional, default; no Orca print with it yet): settings above, max volumetric 16 mm³/s.
 - `Voron PETG Clear - Cosmetic`: identical but max volumetric 8 mm³/s for best clarity.
 - Process preset `Voron 0.20mm PETG`: accel ≤4000 (outer 3000), inner-first walls, aligned seam, wipe on loops, scarf seam on outer walls.
