@@ -51,7 +51,8 @@
     ],
     "compatible_printers_condition": "",
     "compatible_prints": [
-        "Voron 0.20mm ASA"
+        "Voron 0.20mm ASA",
+        "Voron 0.40mm ASA 0.8"
     ],
     "compatible_prints_condition": "",
     "complete_print_exhaust_fan_speed": [
