@@ -24,3 +24,13 @@ bed PRINT_START soaks 20 min).
 
 OrcaSlicer presets: `Voron ASA Polymaker` (filament, any Polymaker ASA colour; named `Voron ASA Polymaker Red`
 until 2026-12-06), `Voron 0.20mm ASA` (process, 0.2/0.4 nozzle) and `Voron 0.40mm ASA 0.8 (untested)` (0.8 nozzle).
+
+## 0.8 nozzle (Edmonton, 2026-12-06)
+
+Tested with Polymaker ASA (grey), 250C, bed 105, 0.4 layers, 0.88-0.9 mm lines; print start taps at 180C
+after a brush wipe (tools/zband.py, tools/papattern.py; files and notes in
+gridfinity-toolbox/Edmonton/calibration/Polymaker_ASA/).
+- First layer: Z band best at raw tap + 0.44-0.48 (owner) -> Edmonton tap_z_adjust -0.06.
+- Flow: flow band 80-120% at tap + 0.46: lines join around 100%, squeeze out at 110-120% -> flow ratio stays 1.0.
+- PA: patterns 0-0.08 at 30 mm/s / accel 3000 and 34 mm/s (12 mm3/s) / accel 10000: all tips looked the
+  same (owner) -> PA stays 0.05. At the 12 mm3/s melt limit the 0.8's lines are slow and PA barely matters.
