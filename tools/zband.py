@@ -11,7 +11,8 @@ so left of the right gap the line is squashed, right of it the line is round and
 The band is printed as short lines across it (Y), left to right, so the left part is always done
 first: cancel whenever the line has clearly stopped sticking.
 
-Read it: ticks below the band every --mark-every mm (long ticks every 50 mm); one tick ABOVE the band
+Read it: notches below the band every --mark-every mm (long ones every 50 mm), printed as part of the band's
+zigzag (two lines run out past the edge); one notch ABOVE the band
 marks where a normal print's first layer sits now (--frame: a normal print's Z0 above the raw tap).
 Gap above the tap at x mm from the left end = first_lh + rise * x / length.
 
@@ -61,10 +62,6 @@ def travel(x, y, z):
     g(f"G1 Z{z + 0.4:.3f} F1200"); g(f"G0 X{x:.3f} Y{y:.3f} F12000"); g(f"G1 Z{z:.4f} F1200")
     pos[0], pos[1] = x, y
 
-def tick(x, y_from, y_to):
-    z = H + a.frame                                  # ticks at today's first-layer height, so they all stick
-    travel(x, y_from, z); ext(x, y_to, z)
-
 g(f"; First-layer Z band (tools/zband.py): {a.length:g} x {a.band:g} mm at Y{Y0:g}-{Y1:g}, raw tap Z0 (PRINT_START TAP_ADJUST=0),")
 g(f"; gap above the tap {H:g} -> {H + RISE:g} mm left to right ({RISE / a.length * 10:.3f} mm per 10 mm),")
 g(f"; plastic fixed for {H:g} x {W:g} mm lines, {a.speed:g} mm/s ({H * W * a.speed:.1f} mm3/s), flow {a.flow:g}%, {a.temp:g}C, bed {a.bed:g}")
@@ -81,21 +78,27 @@ g(";LAYER_CHANGE"); g(f";Z:{H:.3f}")
 # the band: lines across it (Y), stepping right by W; Z follows X
 n = int(a.length / W)
 travel(X0, Y0, zat(X0))
-marks = [X0 + i * a.mark_every for i in range(int(a.length / a.mark_every) + 1)]
+marks = [X0 + k * a.mark_every for k in range(int(a.length / a.mark_every) + 1)]
+cur = X0 + a.frame / RISE * a.length if 0 <= a.frame <= RISE else None
+# Notches are part of the band's loop (owner, 2026-12-06: separate ticks printed thin, joined by
+# travel strings): at a mark, the line heading to the front edge (odd lines) runs on past it, the
+# step right happens out there and the next line comes back from it -> a 2-line notch.
+def nearest(xm, parity):
+    best = min((i for i in range(n + 1) if i % 2 == parity), key=lambda i: abs(min(X0 + i * W, X1) - xm))
+    return best
+ext_to = {}
+for m in marks:
+    long = abs(((m - X0) / 50) - round((m - X0) / 50)) < 1e-6
+    ext_to[nearest(m, 1)] = Y0 - (6.0 if long else 3.0)     # odd lines end at the front edge (Y0)
+if cur is not None:
+    ext_to[nearest(cur, 0)] = Y1 + 3.0                       # even lines end at the back edge (Y1)
 for i in range(n + 1):
     x = min(X0 + i * W, X1)
     if i:
-        ext(x, pos[1], zat(x))                       # step right along the edge
-    ext(x, Y1 if i % 2 == 0 else Y0, zat(x))         # across the band
+        ext(x, pos[1], zat(x))                       # step right along the edge (or out at a notch)
+    ext(x, ext_to.get(i, Y1 if i % 2 == 0 else Y0), zat(x))   # across the band (and out, at a notch)
     if i % 20 == 0:
         g(f"M117 Z band: tap + {zat(x):.3f} mm ({x - X0:.0f} mm)")
-# ticks once the band is down (one travel each)
-for m in marks:
-    long = abs(((m - X0) / 50) - round((m - X0) / 50)) < 1e-6
-    tick(m, Y0 - 1.0, Y0 - (6.0 if long else 3.0))
-cur = X0 + a.frame / RISE * a.length if 0 <= a.frame <= RISE else None
-if cur is not None:
-    tick(cur, Y1 + 1.0, Y1 + 4.0)
 g("G10"); g("EXCLUDE_OBJECT_END NAME=z_band")
 g("SET_PRESSURE_ADVANCE ADVANCE=0"); g("SET_VELOCITY_LIMIT ACCEL=3000 SQUARE_CORNER_VELOCITY=5")
 g("PRINT_END")
